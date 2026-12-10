@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cut" />
+  <meta name="theme-color" content="#0d0f1a" />
+  <title>SOTA Training Log</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="topbar">
+    <div class="player">
+      <div class="avatar" id="avatar">💪</div>
+      <div class="player-info">
+        <div class="player-row">
+          <span class="lv">Lv.<b id="level">1</b></span>
+          <span class="title" id="rankTitle">ルーキー</span>
+        </div>
+        <div class="xpbar"><div class="xpfill" id="xpFill"></div></div>
+        <div class="xptext"><span id="xpNow">0</span> / <span id="xpNext">100</span> XP</div>
+      </div>
+    </div>
+    <div class="streak" id="streakBox" title="連続トレーニング日数">
+      <span class="flame">🔥</span><b id="streak">0</b><small>日</small>
+    </div>
+  </header>
+
+  <main id="views">
+    <!-- HOME -->
+    <section class="view active" data-view="home">
+      <div class="card hero">
+        <div class="hero-text">
+          <p class="eyebrow" id="greeting">今日もやろう</p>
+          <h1 id="heroTitle">トレーニング開始</h1>
+          <p class="muted" id="heroSub">セットを記録してXPを稼ごう</p>
+        </div>
+        <button class="btn-primary big pulse" id="startBtn">▶ スタート</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>🎯 デイリークエスト</h2>
+          <span class="chip" id="questReset">毎日リセット</span>
+        </div>
+        <ul class="quests" id="quests"></ul>
+      </div>
+
+      <div class="grid3">
+        <div class="stat"><small>今週のセット</small><b id="wkSets">0</b></div>
+        <div class="stat"><small>今週のボリューム</small><b id="wkVol">0</b><em>kg</em></div>
+        <div class="stat"><small>自己ベスト数</small><b id="prCount">0</b></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>📅 最近12週</h2></div>
+        <div class="heatmap" id="heatmap"></div>
+      </div>
+    </section>
+
+    <!-- WORKOUT -->
+    <section class="view" data-view="workout">
+      <div class="card session-head">
+        <div>
+          <p class="eyebrow">セッション中</p>
+          <h2 id="sessionTimer">00:00</h2>
+        </div>
+        <div class="session-meta">
+          <div><small>セット</small><b id="sessSets">0</b></div>
+          <div><small>獲得XP</small><b id="sessXp">0</b></div>
+          <div class="combo" id="comboBox"><small>コンボ</small><b id="combo">x1</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>種目を選ぶ</h2>
+          <button class="btn-ghost sm" id="addExBtn">＋ 種目追加</button>
+        </div>
+        <div class="tabs-mini" id="partTabs"></div>
+        <div class="ex-grid" id="exGrid"></div>
+      </div>
+
+      <div class="card logger" id="logger">
+        <div class="card-head">
+          <h2 id="curExName">種目を選択してください</h2>
+          <span class="chip gold" id="curPr"></span>
+        </div>
+        <div class="steppers">
+          <div class="stepper">
+            <label>重量 (kg)</label>
+            <div class="stepper-row">
+              <button class="step" data-t="w" data-d="-2.5">−</button>
+              <input id="wInput" type="number" inputmode="decimal" step="0.5" value="20" />
+              <button class="step" data-t="w" data-d="2.5">＋</button>
+            </div>
+          </div>
+          <div class="stepper">
+            <label>回数</label>
+            <div class="stepper-row">
+              <button class="step" data-t="r" data-d="-1">−</button>
+              <input id="rInput" type="number" inputmode="numeric" value="10" />
+              <button class="step" data-t="r" data-d="1">＋</button>
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary big full" id="doneSetBtn" disabled>✔ セット完了</button>
+        <ol class="set-list" id="setList"></ol>
+      </div>
+
+      <div class="rest" id="rest" hidden>
+        <div class="ring-box">
+          <svg viewBox="0 0 120 120" class="ring">
+            <circle cx="60" cy="60" r="52" class="ring-bg" />
+            <circle cx="60" cy="60" r="52" class="ring-fg" id="ringFg" />
+          </svg>
+          <b id="restTime">90</b>
+        </div>
+        <div class="rest-label"><strong>レスト中</strong>呼吸を整えよう</div>
+        <div class="rest-btns">
+          <button class="btn-ghost sm" id="restMinus">−15</button>
+          <button class="btn-ghost sm" id="restPlus">+15</button>
+          <button class="btn-ghost sm" id="restSkip">⏭</button>
+        </div>
+      </div>
+
+      <button class="btn-finish" id="finishBtn">🏁 トレーニング終了</button>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="view" data-view="history">
+      <div class="card-head page-head"><h2>📜 履歴</h2></div>
+      <div id="historyList" class="history"></div>
+    </section>
+
+    <!-- STATS -->
+    <section class="view" data-view="stats">
+      <div class="card-head page-head"><h2>📈 成長グラフ</h2></div>
+      <div class="card">
+        <select id="statEx" class="select"></select>
+        <div class="chart-wrap"><svg id="chart" viewBox="0 0 320 180" preserveAspectRatio="none"></svg></div>
+        <div class="grid3 mini">
+          <div class="stat"><small>最高重量</small><b id="stMax">-</b></div>
+          <div class="stat"><small>推定1RM</small><b id="st1rm">-</b></div>
+          <div class="stat"><small>総セット</small><b id="stSets">-</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>🏆 実績</h2><span class="chip" id="achCount">0/0</span></div>
+        <div class="badges" id="badges"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>⚙ 設定</h2></div>
+        <div class="settings">
+          <label class="row">デフォルトレスト(秒)<input type="number" id="setRest" min="15" step="15" /></label>
+          <label class="row">サウンド<input type="checkbox" id="setSound" class="toggle" /></label>
+          <label class="row">バイブレーション<input type="checkbox" id="setVibe" class="toggle" /></label>
+          <div class="row btns">
+            <button class="btn-ghost sm" id="exportBtn">エクスポート</button>
+            <label class="btn-ghost sm">インポート<input type="file" id="importFile" accept="application/json" hidden /></label>
+            <button class="btn-ghost sm danger" id="resetBtn">全データ削除</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-go="home" class="active"><span>🏠</span>ホーム</button>
+    <button data-go="workout"><span>🏋️</span>トレーニング</button>
+    <button data-go="history"><span>📜</span>履歴</button>
+    <button data-go="stats"><span>📈</span>成長</button>
+    <div class="tab-indicator" id="tabInd"></div>
+  </nav>
+
+  <div id="fx" aria-hidden="true"></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <dialog id="modal">
+    <form method="dialog" class="modal-body" id="modalForm"></form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
