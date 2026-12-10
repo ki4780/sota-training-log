@@ -42,4 +42,5 @@ style.css    デザイン・モーション
 app.js       ロジック（XP / クエスト / 実績 / タイマー / グラフ）
 sw.js        オフライン用 Service Worker
 serve.js     ローカル開発用の簡易サーバー
+docs/HISTORY.md  開発履歴（ChatGPT でのやり取りと今回の改善内容）
 ```
