@@ -22,7 +22,6 @@ body {
   background: var(--bg);
   color: var(--text);
   overscroll-behavior: none;
-  padding-bottom: calc(180px + env(safe-area-inset-bottom));
 }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 input, select { font: inherit; color: inherit; }
@@ -83,7 +82,9 @@ h2 { font-size: 1.02rem; }
 @keyframes flicker { 50% { transform: scale(1.15) rotate(4deg); } }
 
 /* views */
-main { padding: 14px 14px 20px; max-width: 640px; margin: 0 auto; }
+main { padding: 14px 14px 0; max-width: 640px; margin: 0 auto; }
+/* 下部のタブバー＋レストバーに隠れないための余白（実要素なので確実に確保される） */
+main::after { content: ""; display: block; height: calc(190px + env(safe-area-inset-bottom)); }
 .view { display: none; }
 .view.active { display: block; animation: viewIn 0.45s var(--ease); }
 @keyframes viewIn { from { opacity: 0; transform: translateY(14px); } }
@@ -137,8 +138,8 @@ main { padding: 14px 14px 20px; max-width: 640px; margin: 0 auto; }
 .btn-ghost.sm { padding: 7px 11px; font-size: 0.82rem; }
 .btn-ghost.danger { color: var(--hot); border-color: rgba(255,92,122,0.35); }
 .btn-finish {
-  width: 100%; padding: 16px; border-radius: 16px; font-weight: 800; font-size: 1.05rem;
-  background: linear-gradient(135deg, var(--hot), #ff9a5c); box-shadow: 0 8px 24px rgba(255,92,122,0.35);
+  flex: none; padding: 10px 14px; border-radius: 14px; font-weight: 800; font-size: 0.9rem; white-space: nowrap;
+  background: linear-gradient(135deg, var(--hot), #ff9a5c); box-shadow: 0 6px 18px rgba(255,92,122,0.35);
   transition: transform 0.15s;
 }
 .btn-finish:active { transform: scale(0.97); }
@@ -172,6 +173,8 @@ main { padding: 14px 14px 20px; max-width: 640px; margin: 0 auto; }
 
 /* workout */
 .session-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.session-head > div:first-child { min-width: 0; }
+.session-meta { margin-left: auto; }
 .session-head h2 { font-size: 1.8rem; font-variant-numeric: tabular-nums; }
 .session-meta { display: flex; gap: 14px; text-align: center; }
 .session-meta small { display: block; color: var(--muted); font-size: 0.68rem; }
@@ -357,7 +360,9 @@ button, .ex, .step, .tabbar button, label { touch-action: manipulation; }
 .tabbar button { min-height: 52px; }
 .ex { min-height: 84px; }
 @media (max-width: 380px) {
-  main { padding: 10px 10px 20px; }
+  main { padding: 10px 10px 0; }
+  .session-meta { gap: 8px; }
+  .btn-finish { padding: 9px 11px; font-size: 0.85rem; }
   .grid3 { gap: 6px; }
   .stat { padding: 10px 8px; }
   .stat b { font-size: 1.1rem; }
