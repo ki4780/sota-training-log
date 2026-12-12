@@ -296,6 +296,7 @@
   function startSession() {
     if (!S.active) { S.active = { id: Date.now(), start: Date.now(), sets: [], xp: 0 }; save(); }
     go("workout");
+    syncWakeLock();
   }
   function renderWorkout() {
     const parts = [...PARTS, ...new Set(S.customEx.map((e) => e.p).filter((p) => !PARTS.includes(p)))];
@@ -384,7 +385,7 @@
     a.end = Date.now();
     const bonus = 20 + Math.min(40, a.sets.length * 2);
     a.xp += bonus;
-    S.sessions.push(a); S.active = null; combo = 0; lastSetAt = 0;
+    S.sessions.push(a); S.active = null; combo = 0; lastSetAt = 0; syncWakeLock();
     const vol = a.sets.reduce((s, x) => s + x.w * x.r, 0), prs = a.sets.filter((x) => x.pr).length;
     const mins = Math.max(1, Math.round((a.end - a.start) / 60e3));
     addXp(bonus);
@@ -519,12 +520,39 @@
   $("#startBtn").onclick = startSession;
   $("#partTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-part]"); if (b) { curPart = b.dataset.part; SFX.tap(); renderWorkout(); } });
   $("#exGrid").addEventListener("click", (e) => { const b = e.target.closest("[data-ex]"); if (b) pickEx(b.dataset.ex); });
-  $$(".step").forEach((b) => b.addEventListener("click", () => {
+  // ステッパー: タップで1回、長押しで連続増減（スマホ向け）
+  function bumpStep(b) {
     const inp = b.dataset.t === "w" ? $("#wInput") : $("#rInput");
-    inp.value = Math.max(0, (parseFloat(inp.value) || 0) + parseFloat(b.dataset.d));
+    const v = Math.max(0, (parseFloat(inp.value) || 0) + parseFloat(b.dataset.d));
+    inp.value = Math.round(v * 100) / 100;
     inp.animate([{ transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 220, easing: "cubic-bezier(.34,1.56,.64,1)" });
     SFX.tap(); vibe(8);
-  }));
+  }
+  $$(".step").forEach((b) => {
+    let hold = null, rep = null;
+    const stop = () => { clearTimeout(hold); clearInterval(rep); hold = rep = null; };
+    b.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); bumpStep(b);
+      hold = setTimeout(() => (rep = setInterval(() => bumpStep(b), 90)), 400);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => b.addEventListener(ev, stop));
+    b.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); bumpStep(b); } });
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+  });
+  // 入力欄はタップで全選択（すぐ打ち直せる）
+  ["#wInput", "#rInput"].forEach((id) => $(id).addEventListener("focus", (e) => setTimeout(() => e.target.select(), 0)));
+
+  // トレーニング中は画面を消灯させない（対応ブラウザのみ）
+  let wakeLock = null;
+  async function syncWakeLock() {
+    try {
+      if (S.active && document.visibilityState === "visible" && "wakeLock" in navigator) {
+        if (!wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => (wakeLock = null)); }
+      } else if (wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch {}
+  }
+  document.addEventListener("visibilitychange", () => { syncWakeLock(); if (!$("#rest").hidden) updateRest(); });
+
   $("#doneSetBtn").onclick = completeSet;
   $("#setList").addEventListener("click", (e) => { const b = e.target.closest("[data-del]"); if (b) deleteSet(+b.dataset.del); });
   $("#finishBtn").onclick = () => {

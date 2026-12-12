@@ -343,3 +343,26 @@ dialog::backdrop { background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
 }
 #logger, #doneSetBtn { scroll-margin: 90px 0 180px; }
 @keyframes appear { to { opacity: 1; } }
+
+/* ---------- mobile ---------- */
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, select, textarea { -webkit-user-select: text; user-select: text; }
+button, .ex, .step, .tabbar button, label { touch-action: manipulation; }
+/* iOS は16px未満の入力欄でズームするため16px以上に */
+.settings input[type=number], .modal-body input, .modal-body select, .select { font-size: 16px; }
+.step { min-height: 48px; }
+.tabbar button { min-height: 52px; }
+.ex { min-height: 84px; }
+@media (max-width: 380px) {
+  main { padding: 10px 10px 20px; }
+  .grid3 { gap: 6px; }
+  .stat { padding: 10px 8px; }
+  .stat b { font-size: 1.1rem; }
+  .session-head h2 { font-size: 1.4rem; }
+  .session-meta { gap: 10px; }
+  .rest-label { display: none; }
+}
+@media (display-mode: standalone) {
+  .topbar { padding-top: calc(14px + env(safe-area-inset-top)); }
+}

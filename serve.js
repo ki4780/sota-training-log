@@ -1,6 +1,6 @@
 // Tiny static server: `node serve.js` → http://localhost:5178
 const http = require("http"), fs = require("fs"), path = require("path");
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
+const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
 const root = __dirname, port = process.env.PORT || 5178;
 http.createServer((req, res) => {
   let u = decodeURIComponent(req.url.split("?")[0]);
